@@ -1742,6 +1742,7 @@ EditColumn GetColumnConstraints(const EvalContext *ctx, const Promise *pp)
 
     c.column_separator = PromiseGetConstraintAsRval(pp, "field_separator", RVAL_TYPE_SCALAR);
     c.select_column = PromiseGetConstraintAsInt(ctx, "select_field", pp);
+    c.max_columns = PromiseGetConstraintAsInt(ctx, "max_fields", pp);
 
     if (((c.select_column) != CF_NOINT) && (PromiseGetConstraintAsBoolean(ctx, "start_fields_from_zero", pp)))
     {

@@ -471,6 +471,30 @@ static PromiseResult VerifyColumnEdits(EvalContext *ctx, const Promise *pp, Edit
         return PROMISE_RESULT_FAIL;
     }
 
+    if (a.column.max_columns != CF_NOINT)
+    {
+        if (a.column.max_columns <= 0)
+        {
+            cfPS(ctx, LOG_LEVEL_ERR, PROMISE_RESULT_FAIL, pp, &a,
+                    "At least 1 field required '%s'", pp->promiser);
+            PromiseRef(LOG_LEVEL_ERR, pp);
+            return PROMISE_RESULT_FAIL;
+        }
+
+        if (a.column.select_column > a.column.max_columns)
+        {
+            bool zidx = PromiseGetConstraintAsBoolean(ctx, "start_fields_from_zero", pp);
+            cfPS(ctx, LOG_LEVEL_ERR, PROMISE_RESULT_FAIL, pp, &a,
+                 "select_field (%d) greater %s max_fields (%d) in promise to edit '%s'",
+                 a.column.select_column - (zidx ? 1 : 0),
+                 zidx ? "equal" : "than",
+                 a.column.max_columns,
+                 pp->promiser);
+            PromiseRef(LOG_LEVEL_ERR, pp);
+            return PROMISE_RESULT_FAIL;
+        }
+    }
+
     if (!a.column.column_value)
     {
         cfPS(ctx, LOG_LEVEL_ERR, PROMISE_RESULT_FAIL, pp, &a,
@@ -1544,7 +1568,7 @@ static bool EditColumns(EvalContext *ctx, Item *file_start, Item *file_end, cons
 
         strlcpy(separator, ip->name + s, e - s + 1);
 
-        columns = RlistFromSplitRegex(ip->name, a->column.column_separator, CF_INFINITY, a->column.blanks_ok);
+        columns = RlistFromSplitRegex(ip->name, a->column.column_separator, a->column.max_columns, a->column.blanks_ok);
         retval = EditLineByColumn(ctx, &columns, a, pp, edcontext, result);
 
         if (retval)

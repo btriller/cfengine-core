@@ -1310,6 +1310,7 @@ typedef struct
     char *column_operation;
     int extend_columns;
     int blanks_ok;
+    int max_columns;
 } EditColumn;
 
 typedef struct
